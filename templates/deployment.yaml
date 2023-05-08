@@ -88,6 +88,26 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: spec.serviceAccountName
+            {{- with .Values.containerScanning.trivy.resources.requests }}
+            {{- if .cpu}}
+            - name: TRIVY_RESOURCE_REQUEST_CPU
+              value: {{ .cpu }}
+            {{- end }}
+            {{- if .memory }}
+            - name: TRIVY_RESOURCE_REQUEST_MEMORY
+              value: {{ .memory }}
+            {{- end }}
+            {{- end }}
+            {{- with .Values.containerScanning.trivy.resources.limits }}
+            {{- if .cpu}}
+            - name: TRIVY_RESOURCE_LIMIT_CPU
+              value: {{ .cpu }}
+            {{- end }}
+            {{- if .memory}}
+            - name: TRIVY_RESOURCE_LIMIT_MEMORY
+              value: {{ .memory }}
+            {{- end }}
+            {{- end }}
           {{- if .Values.extraEnv }}
             {{- toYaml .Values.extraEnv | nindent 12 }}
           {{- end }}

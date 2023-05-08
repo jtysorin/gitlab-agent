@@ -41,6 +41,16 @@ podAnnotations:
   prometheus.io/path: "/metrics"
   prometheus.io/port: "8080"
 
+containerScanning:
+  trivy:
+    resources: {}
+      # limits:
+      #   cpu: 100m
+      #   memory: 500Mi
+      # requests:
+      #   cpu: 100m
+      #   memory: 500Mi
+
 config:
   kasAddress: 'wss://kas.gitlab.com'
   # kasHeaders:
