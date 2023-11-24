@@ -1,0 +1,33 @@
+{{- if .Values.rbac.useExistingRole -}}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: gitlab-agent-ocs
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - secrets
+  - pods
+  verbs:
+  - get
+  - create
+  - delete
+
+# # permissions to create pods and secrets for OCS
+# apiVersion: rbac.authorization.k8s.io/v1
+# kind: Role
+# metadata:
+#   name: gitlab-agent-ocs
+# rules:
+# - apiGroups:
+#   - ""
+#   resources:
+#   - secrets
+#   - pods
+#   verbs:
+#   - get
+#   - create
+#   - delete
+
+
