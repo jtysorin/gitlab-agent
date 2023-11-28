@@ -78,6 +78,9 @@ spec:
             - name: observability
               containerPort: 8080
               protocol: TCP
+            - name: http
+              containerPort: 3000
+              protocol: TCP
           {{- end }}
           livenessProbe:
             httpGet:
