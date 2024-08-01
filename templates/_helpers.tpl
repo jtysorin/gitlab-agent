@@ -46,11 +46,41 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
 {{/*
+Agent Pod labels with Json format
+*/}}
+{{- define "gitlab-agent.agentPodLabels" -}}
+{{- $labels := (include "gitlab-agent.labels" . | fromYaml) -}}
+{{- if .Values.podLabels }}
+{{- $labels = merge $labels .Values.podLabels -}}
+{{- end }}
+{{- $labels | toJson -}}
+{{- end }}
+
+{{/*
 Selector labels
 */}}
 {{- define "gitlab-agent.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "gitlab-agent.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}
+
+{{/*
+agentPodSelectorLabelsStr returns a string of the agentPodLabels in the format of key1=value1,key2=value2
+*/}}
+{{- define "gitlab-agent.agentPodSelectorLabelsStr" -}}
+{{- $labels := (include "gitlab-agent.agentPodLabels" . | fromJson ) -}}
+{{- $labelSelector := "" -}}
+{{- range $key, $value := $labels }}
+{{- if $labelSelector }}{{ $labelSelector = printf "%s,%s=%s" $labelSelector $key $value }}{{ else }}{{ $labelSelector = printf "%s=%s" $key $value }}{{ end }}
+{{- end -}}
+{{- $labelSelector -}}
+{{- end -}}
+
+{{/*
+Own Private API Scheme
+*/}}
+{{- define "gitlab-agent.ownPrivateApi.scheme" -}}
+{{- printf "%s" (ternary "grpcs" "grpc" (eq $.Values.config.privateApi.tls.enabled true)) -}}
 {{- end }}
 
 {{/*

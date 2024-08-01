@@ -31,8 +31,7 @@ spec:
       annotations:
         {{- include "gitlab-agent.annotations" $podAnnotations | indent 8 }}
       labels:
-        {{- include "gitlab-agent.labels" . | nindent 8 }}
-        {{- with .Values.podLabels }}
+        {{- with (include "gitlab-agent.agentPodLabels" . | fromJson) }}
         {{-   toYaml . | nindent 8 }}
         {{- end }}
     spec:
@@ -76,12 +75,61 @@ spec:
             {{- range .Values.extraArgs }}
             - {{ . }}
             {{- end }}
-          {{- if (.Values.config.observability).enabled }}
+            {{- if .Values.config.receptive.enabled }}
+            {{- if .Values.config.receptive.listenNetwork }}
+            - --receptive-listen-network={{ .Values.config.receptive.listenNetwork }}
+            {{- end }}
+            {{- if .Values.config.receptive.listenAddress }}
+            - --receptive-listen-address={{ .Values.config.receptive.listenAddress }}
+            {{- end }}
+            {{- if .Values.config.receptive.jwtFile }}
+            - --receptive-jwt-file={{ .Values.config.receptive.jwtFile }}
+            {{- end }}
+            {{- if .Values.config.receptive.tls.enabled }}
+            {{- if .Values.config.receptive.tls.certFile }}
+            - --receptive-cert-file={{ .Values.config.receptive.tls.certFile }}
+            {{- end }}
+            {{- if .Values.config.receptive.tls.keyFile }}
+            - --receptive-key-file={{ .Values.config.receptive.tls.keyFile }}
+            {{- end }}
+            {{- end }}
+            {{- end }}
+            {{- if .Values.config.privateApi.enabled }}
+            {{- if .Values.config.privateApi.listenNetwork }}
+            - --private-api-listen-network={{ .Values.config.privateApi.listenNetwork }}
+            {{- end }}
+            {{- if .Values.config.privateApi.listenAddress }}
+            - --private-api-listen-address={{ .Values.config.privateApi.listenAddress }}
+            {{- end }}
+            {{- if .Values.config.privateApi.jwtFile }}
+            - --private-api-jwt-file={{ .Values.config.privateApi.jwtFile }}
+            {{- end }}
+            {{- if .Values.config.privateApi.tls.enabled }}
+            {{- if .Values.config.privateApi.tls.certFile }}
+            - --private-api-cert-file={{ .Values.config.privateApi.tls.certFile }}
+            {{- end }}
+            {{- if .Values.config.privateApi.tls.keyFile }}
+            - --private-api-key-file={{ .Values.config.privateApi.tls.keyFile }}
+            {{- end }}
+            {{- if .Values.config.privateApi.tls.caCertFile }}
+            - --private-api-ca-cert-file={{ .Values.config.privateApi.tls.caCertFile }}
+            {{- end }}
+            {{- end }}
+            {{- end }}
           ports:
+            {{- if .Values.config.observability.enabled }}
             - name: observability
               containerPort: 8080
               protocol: TCP
-          {{- end }}
+            {{- end }}
+            {{- if .Values.config.privateApi.enabled }}
+            - containerPort: {{ .Values.config.privateApi.port }}
+              name: {{ include "gitlab-agent.name" . }}-private-api
+            {{- end }}
+            {{- if .Values.config.receptive.enabled }}
+            - containerPort: {{ .Values.config.receptive.port }}
+              name: {{ include "gitlab-agent.name" . }}-receptive
+            {{- end }}
           livenessProbe:
             httpGet:
               path: /liveness
@@ -105,6 +153,18 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.name
+            {{- if .Values.config.receptive.enabled }}
+            - name: POD_SELECTOR_LABELS
+              value: {{ include "gitlab-agent.agentPodSelectorLabelsStr" . }}
+            {{- end }}
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            {{- if .Values.config.privateApi.enabled }}
+            - name: OWN_PRIVATE_API_URL
+              value: "{{ include "gitlab-agent.ownPrivateApi.scheme" . }}://$(POD_IP):{{ .Values.config.privateApi.port }}"
+            {{- end }}
             - name: SERVICE_ACCOUNT_NAME
               valueFrom:
                 fieldRef:

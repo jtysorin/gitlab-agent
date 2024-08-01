@@ -55,7 +55,7 @@ helm upgrade  gitlab-agent gitlab/gitlab-agent --reuse-values
 | securityContext | object | `{}` | set securityContext Example `{ "capabilities": { "drop": [ "ALL" ] }, "readOnlyRootFilesystem": true, "runAsNonRoot": true, "runAsUser": 1000 }` |
 | podAnnotations | object | `{"prometheus.io/path":"/metrics","prometheus.io/port":"8080","prometheus.io/scrape":"true"}` | set podAnnotations |
 | serviceMonitor.enabled | bool | `false` | Specifies whether to create a ServiceMonitor resource for collecting Prometheus metrics |
-| config | object | `{"kasAddress":"wss://kas.gitlab.com","kasCaCert":null,"kasHeaders":[],"observability":{"enabled":true,"tls":{"cert":null,"enabled":false,"key":null,"secret":{"create":false,"name":"gitlab-agent-observability"}}},"operational_container_scanning":{"enabled":true},"secretName":null,"token":null}` | configure the agent |
+| config | object | `{"kasAddress":"wss://kas.gitlab.com","kasCaCert":null,"kasHeaders":[],"observability":{"enabled":true,"tls":{"cert":null,"enabled":false,"key":null,"secret":{"create":false,"name":"gitlab-agent-observability"}}},"operational_container_scanning":{"enabled":true},"privateApi":{"enabled":false,"jwtFile":null,"listenAddress":null,"listenNetwork":"tcp","port":8155,"tls":{"caCertFile":null,"certFile":null,"enabled":false,"keyFile":null}},"receptive":{"enabled":false,"jwtFile":null,"listenAddress":null,"listenNetwork":"tcp","port":8150,"tls":{"certFile":null,"enabled":false,"keyFile":null}},"secretName":null,"token":null}` | configure the agent |
 | config.kasAddress | string | `"wss://kas.gitlab.com"` | The user-facing URL for the in-cluster `agentk` |
 | config.kasHeaders | list | `[]` | add kas-headers Example: `[ "Cookie: gitlab-canary" ]` |
 | config.token | string | `nil` | put your agent token here |
@@ -68,6 +68,25 @@ helm upgrade  gitlab-agent gitlab/gitlab-agent --reuse-values
 | config.observability.tls.secret.create | bool | `false` | when true, creates a certificate with values cert and key from  for the observability service |
 | config.observability.tls.secret.name | string | `"gitlab-agent-observability"` | secret name for the observability service |
 | config.operational_container_scanning.enabled | bool | `true` | enables automatic RBAC creation for the operational container scanning feature |
+| config.receptive.enabled | bool | `false` | Enable receptive agent endpoint |
+| config.receptive.port | int | `8150` | Receptive API port |
+| config.receptive.listenNetwork | string | `"tcp"` | Receptive agent network to listen on |
+| config.receptive.listenAddress | string | `nil` | Receptive agent address to listen on |
+| config.receptive.jwtFile | string | `nil` | Base64-encoded EdDSA public key to validate JWT tokens from kas. Used for receptive agent endpoint |
+| config.receptive.tls | object | `{"certFile":null,"enabled":false,"keyFile":null}` | Receptive agent TLS configuration |
+| config.receptive.tls.enabled | bool | `false` | Enable TLS for the receptive agent endpoint |
+| config.receptive.tls.certFile | string | `nil` | File with X.509 certificate in PEM format for receptive agent endpoint TLS |
+| config.receptive.tls.keyFile | string | `nil` | File with X.509 key in PEM format for receptive agent endpoint TLS |
+| config.privateApi.enabled | bool | `false` | Enable private API endpoint |
+| config.privateApi.port | int | `8155` | Private API port |
+| config.privateApi.listenNetwork | string | `"tcp"` | Private API network to listen on |
+| config.privateApi.listenAddress | string | `nil` | Private API address to listen on |
+| config.privateApi.jwtFile | string | `nil` | Base64-encoded secret for JWT token creation and validation for agentk to agentk private API access |
+| config.privateApi.tls | object | `{"caCertFile":null,"certFile":null,"enabled":false,"keyFile":null}` | Private API TLS configuration |
+| config.privateApi.tls.enabled | bool | `false` | Enable TLS for the private API endpoint |
+| config.privateApi.tls.certFile | string | `nil` | File with X.509 certificate in PEM format for private API endpoint TLS |
+| config.privateApi.tls.keyFile | string | `nil` | File with X.509 key in PEM format for private API endpoint TLS |
+| config.privateApi.tls.caCertFile | string | `nil` | File with X.509 certificate authority certificate in PEM format for private API endpoint TLS |
 | extraEnv | list | `[]` | Add additional environment settings to the pod. Can be useful in proxy environments |
 | extraArgs | list | `[]` | Add additional args settings to the pod. |
 | extraVolumeMounts | list | `[]` | Add extra volume mounts |
