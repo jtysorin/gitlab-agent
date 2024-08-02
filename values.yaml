@@ -94,14 +94,14 @@ config:
     enabled: true
 
   receptive:
-    # -- Enable receptive agent endpoint
+    # -- Enable receptive agent
     enabled: false
-    # -- Receptive API port
-    port: 8150
+
+  api:
     # -- Receptive agent network to listen on
     listenNetwork: tcp
     # -- Receptive agent address to listen on
-    listenAddress:
+    listenAddress: :8150
     # -- Base64-encoded EdDSA public key to validate JWT tokens from kas. Used for receptive agent endpoint
     jwtFile:
     # -- Receptive agent TLS configuration
@@ -114,14 +114,10 @@ config:
       keyFile:
 
   privateApi:
-    # -- Enable private API endpoint
-    enabled: false
-    # -- Private API port
-    port: 8155
     # -- Private API network to listen on
     listenNetwork: tcp
     # -- Private API address to listen on
-    listenAddress:
+    listenAddress: :8155
     # -- Base64-encoded secret for JWT token creation and validation for agentk to agentk private API access
     jwtFile:
     # -- Private API TLS configuration
@@ -134,6 +130,20 @@ config:
       keyFile:
       # -- File with X.509 certificate authority certificate in PEM format for private API endpoint TLS
       caCertFile:
+
+  service:
+    # -- Set the service type
+    type: ClusterIP
+    # -- Set the external port
+    externalPort: 8150
+    # -- Set the internal port
+    internalPort: 8150
+    # -- Set the private api port
+    privateApiPort: 8155
+    # -- Set the loadBalancerIP
+    # loadBalancerIP:
+    # -- Set the loadBalancerSourceRanges
+    # loadBalancerSourceRanges: []
 
 
 # -- Add additional environment settings to the pod. Can be useful in

@@ -1,0 +1,34 @@
+{{- if .Values.config.receptive.enabled -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "gitlab-agent.fullname" . | trunc 60 }}
+  labels:
+    {{- include "gitlab-agent.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.config.service.type | quote }}
+  {{- if (eq .Values.config.service.type "LoadBalancer") }}
+  {{- if .Values.config.service.loadBalancerIP }}
+  loadBalancerIP: {{ .Values.config.service.loadBalancerIP | quote }}
+  {{- end }}
+  {{- if .Values.config.service.loadBalancerSourceRanges }}
+  loadBalancerSourceRanges:
+  {{- range .Values.config.service.loadBalancerSourceRanges }}
+  - {{ . | quote }}
+  {{- end }}
+  {{- end }}
+  {{- end }}
+  ports:
+    - port: {{ .Values.config.service.externalPort }}
+      targetPort: {{ .Values.config.service.internalPort }}
+      protocol: TCP
+      name: tcp-{{ include "gitlab-agent.name" . }}-external-api
+    {{- if .Values.config.observability.enabled }}
+    - port: 8080
+      targetPort: observability
+      protocol: TCP
+      name: tcp-{{ include "gitlab-agent.name" . }}-observability
+    {{- end }}
+  selector:
+    {{- include "gitlab-agent.agentPodLabels" . | nindent 4 }}
+{{- end -}}

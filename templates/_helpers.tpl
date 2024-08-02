@@ -53,7 +53,7 @@ Agent Pod labels with Json format
 {{- if .Values.podLabels }}
 {{- $labels = merge $labels .Values.podLabels -}}
 {{- end }}
-{{- $labels | toJson -}}
+{{- $labels | toYaml -}}
 {{- end }}
 
 {{/*
@@ -68,7 +68,7 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 agentPodSelectorLabelsStr returns a string of the agentPodLabels in the format of key1=value1,key2=value2
 */}}
 {{- define "gitlab-agent.agentPodSelectorLabelsStr" -}}
-{{- $labels := (include "gitlab-agent.agentPodLabels" . | fromJson ) -}}
+{{- $labels := (include "gitlab-agent.agentPodLabels" . | fromYaml ) -}}
 {{- $labelSelector := "" -}}
 {{- range $key, $value := $labels }}
 {{- if $labelSelector }}{{ $labelSelector = printf "%s,%s=%s" $labelSelector $key $value }}{{ else }}{{ $labelSelector = printf "%s=%s" $key $value }}{{ end }}
