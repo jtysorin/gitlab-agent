@@ -1,0 +1,58 @@
+{{- if .Values.config.receptive.enabled -}}
+  {{- if .Values.ingress.enabled -}}
+  {{- $hostname := .Values.ingress.hostname -}}
+  {{- $tlsSecret := .Values.config.api.tls.keyFile -}}
+apiVersion: {{ .Values.ingress.apiVersion }}
+kind: Ingress
+metadata:
+  name: {{ include "gitlab-agent.fullname" . | trunc 60 }}-v2
+  labels:
+    {{- include "gitlab-agent.labels" . | nindent 4 }}
+  annotations:
+    {{- if eq "nginx" .Values.ingress.provider }}
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/custom-http-errors: ""
+    {{- end }}
+    {{- if .Values.config.api.tls.enabled }}
+    nginx.ingress.kubernetes.io/backend-protocol: https
+    {{- if .Values.config.api.tls.verify }}
+    nginx.ingress.kubernetes.io/proxy-ssl-verify: 'on'
+    nginx.ingress.kubernetes.io/proxy-ssl-name: "{{ include "gitlab-agent.fullname" . }}.{{ .Release.Namespace }}.svc"
+    {{- if .Values.config.api.tls.keyFile }}
+    nginx.ingress.kubernetes.io/proxy-ssl-secret: "{{ .Release.Namespace }}/{{ .Values.config.api.tls.keyFile }}"
+    {{- end }}
+    {{- end }}
+    {{- end }}
+    {{- include "gitlab-agent.cert_manager_annotations" . | nindent 4 }}
+  {{- range $key, $value := .Values.ingress.annotations }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}
+spec:
+  ingressClassName: "{{ .Release.Name }}-nginx"
+  rules:
+    - host: {{ .Values.ingress.hostname }}
+      http:
+        paths:
+          - path: "/"
+            {{- if (eq .Values.ingress.apiVersion "networking.k8s.io/v1") }}
+            pathType: "Prefix"
+            backend:
+              service:
+                name: {{ include "gitlab-agent.fullname" . | trunc 60 }}
+                port:
+                  number: {{ .Values.config.service.externalPort }}
+            {{- else -}}
+            backend:
+              serviceName: {{ include "gitlab-agent.fullname" . | trunc 60 }}
+              servicePort: {{ .Values.config.service.externalPort }}
+            {{- end }}
+  {{- if (and $tlsSecret (eq (include "gitlab.ingress.tls.enabled" $) "true" )) }}
+  tls:
+    - hosts:
+        - {{ $hostname }}
+      secretName: {{ $tlsSecret }}
+  {{- else }}
+  tls: []
+  {{- end }}
+  {{- end -}}
+  {{- end -}}

@@ -182,3 +182,13 @@ Returns if the OCS is enabled
 "false"
 {{- end -}}
 {{- end -}}
+
+
+{{- define "gitlab-agent.cert_manager_annotations" -}}
+{{- if (pluck "configureCertManager" .Values.ingress (dict "configureCertManager" false) | first) -}}
+cert-manager.io/issuer: "{{ .Release.Name }}-issuer"
+{{-   if not .Values.ingress.useNewIngressForCerts }}
+acme.cert-manager.io/http01-edit-in-place: "true"
+{{-   end -}}
+{{- end -}}
+{{- end -}}
