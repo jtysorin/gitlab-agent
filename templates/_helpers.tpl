@@ -183,12 +183,82 @@ Returns if the OCS is enabled
 {{- end -}}
 {{- end -}}
 
+{{/*
+Service name
+*/}}
+{{- define "gitlab-agent.serviceName" -}}
+{{- printf "%s-service" (include "gitlab-agent.fullname" . | trunc 60) -}}
+{{- end }}
 
+{{/*
+Ingress name
+*/}}
+{{- define "gitlab-agent.ingressName" -}}
+{{- printf "%s-ingress" (include "gitlab-agent.fullname" .) -}}
+{{- end }}
+
+{{/*
+Cert Manager Annotations
+*/}}
 {{- define "gitlab-agent.cert_manager_annotations" -}}
-{{- if (pluck "configureCertManager" .Values.ingress (dict "configureCertManager" false) | first) -}}
+{{- if .Values.ingress.configureCertManager -}}
 cert-manager.io/issuer: "{{ .Release.Name }}-issuer"
 {{-   if not .Values.ingress.useNewIngressForCerts }}
 acme.cert-manager.io/http01-edit-in-place: "true"
+{{-   end -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Returns the secret name for the Secret containing the TLS certificate and key.
+Uses `ingress.tls.secretName` first and falls back to `global.ingress.tls.secretName`
+if there is a shared tls secret for all ingresses.
+*/}}
+{{- define "gitlab-agent.tlsSecretName" -}}
+{{- $secretName := "" -}}
+{{- if .Values.ingress.configureCertManager -}}
+{{- $secretName = (printf "%s-kas-tls" .Release.Name) -}}
+{{- else -}}
+{{- $secretName = (include "gitlab-agent.tlsSecretName" .) -}}
+{{- end -}}
+{{- $secretName -}}
+{{- end -}}
+
+{{/*
+Returns the IngressClass name.
+
+If the `ingress.class` value is invalid, the IngressClass name is set
+to the release name suffixed with `-nginx`.
+
+Ref: https://gitlab.com/gitlab-org/charts/gitlab/-/blob/master/templates/_ingress.tpl
+*/}}
+{{- define "ingress.class.name" -}}
+{{-   if kindIs "invalid" .Values.ingress.class -}}
+{{-     printf "%s-nginx" .Release.Name -}}
+{{-   else -}}
+{{-     .Values.ingress.class -}}
+{{-   end -}}
+{{- end -}}
+
+
+{{/*
+Returns the http01 solver's ingress class field. Takes the IngressClass as parameter.
+If the IngressClass is "none", the field is not set.
+  See: https://cert-manager.io/docs/configuration/acme/http01/#ingressclassname
+
+For backwards compatibility, the default is to use the legacy class attribute.
+It is still required by some ingress providers, such as GKE Ingress.
+  See: https://docs.gitlab.com/charts/releases/7_0.html#bundled-certmanager
+
+Ref: https://gitlab.com/gitlab-org/charts/gitlab/-/blob/master/charts/certmanager-issuer/templates/_helpers.tpl
+*/}}
+{{- define "certManager-issuer.http01.ingress.class.spec" -}}
+{{- $ingressClassName := include "ingress.class.name" . -}}
+{{- if ne "none" $ingressClassName -}}
+{{-   if .Values.ingress.useNewIngressForCerts | default false -}}
+ingressClassName: {{ $ingressClassName }}
+{{-   else -}}
+class: {{ $ingressClassName }}
 {{-   end -}}
 {{- end -}}
 {{- end -}}

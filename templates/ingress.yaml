@@ -1,11 +1,10 @@
 {{- if .Values.config.receptive.enabled -}}
-  {{- if .Values.ingress.enabled -}}
-  {{- $hostname := .Values.ingress.hostname -}}
-  {{- $tlsSecret := .Values.config.api.tls.keyFile -}}
+{{- if .Values.ingress.enabled -}}
+{{- $tlsSecretName := (include "gitlab-agent.tlsSecretName" .) -}}
 apiVersion: {{ .Values.ingress.apiVersion }}
 kind: Ingress
 metadata:
-  name: {{ include "gitlab-agent.fullname" . | trunc 60 }}-v2
+  name: {{ include "gitlab-agent.ingressName" . }}
   labels:
     {{- include "gitlab-agent.labels" . | nindent 4 }}
   annotations:
@@ -38,21 +37,21 @@ spec:
             pathType: "Prefix"
             backend:
               service:
-                name: {{ include "gitlab-agent.fullname" . | trunc 60 }}
+                name: {{ include "gitlab-agent.serviceName" . }}
                 port:
                   number: {{ .Values.config.service.externalPort }}
             {{- else -}}
             backend:
-              serviceName: {{ include "gitlab-agent.fullname" . | trunc 60 }}
+              serviceName: {{ include "gitlab-agent.serviceName" . }}
               servicePort: {{ .Values.config.service.externalPort }}
             {{- end }}
-  {{- if (and $tlsSecret (eq (include "gitlab.ingress.tls.enabled" $) "true" )) }}
+  {{- if (and $tlsSecretName .Values.ingress.tls.enabled) }}
   tls:
     - hosts:
-        - {{ $hostname }}
-      secretName: {{ $tlsSecret }}
+        - {{ .Values.ingress.hostname }}
+      secretName: {{ $tlsSecretName }}
   {{- else }}
   tls: []
   {{- end }}
-  {{- end -}}
-  {{- end -}}
+{{- end -}}
+{{- end -}}

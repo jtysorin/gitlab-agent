@@ -2,7 +2,7 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "gitlab-agent.fullname" . | trunc 60 }}
+  name: {{ include "gitlab-agent.serviceName" . }}
   labels:
     {{- include "gitlab-agent.labels" . | nindent 4 }}
 spec:
