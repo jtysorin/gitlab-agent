@@ -55,7 +55,7 @@ helm upgrade  gitlab-agent gitlab/gitlab-agent --reuse-values
 | securityContext | object | `{}` | set securityContext Example `{ "capabilities": { "drop": [ "ALL" ] }, "readOnlyRootFilesystem": true, "runAsNonRoot": true, "runAsUser": 1000 }` |
 | podAnnotations | object | `{"prometheus.io/path":"/metrics","prometheus.io/port":"8080","prometheus.io/scrape":"true"}` | set podAnnotations |
 | serviceMonitor.enabled | bool | `false` | Specifies whether to create a ServiceMonitor resource for collecting Prometheus metrics |
-| config | object | `{"api":{"jwtFile":null,"listenAddress":":8150","listenNetwork":"tcp","tls":{"certFile":null,"enabled":false,"keyFile":null}},"kasAddress":"wss://kas.gitlab.com","kasCaCert":null,"kasHeaders":[],"observability":{"enabled":true,"tls":{"cert":null,"enabled":false,"key":null,"secret":{"create":false,"name":"gitlab-agent-observability"}}},"operational_container_scanning":{"enabled":true},"privateApi":{"jwtFile":null,"listenAddress":":8155","listenNetwork":"tcp","tls":{"caCertFile":null,"certFile":null,"enabled":false,"keyFile":null}},"receptive":{"enabled":false},"secretName":null,"service":{"externalPort":8150,"internalPort":8150,"privateApiPort":8155,"type":"ClusterIP"},"token":null}` | configure the agent |
+| config | object | `{"api":{"jwtFile":null,"listenAddress":":8150","listenNetwork":"tcp","tls":{"certFile":null,"enabled":false,"keyFile":null,"verify":true}},"kasAddress":"wss://kas.gitlab.com","kasCaCert":null,"kasHeaders":[],"observability":{"enabled":true,"tls":{"cert":null,"enabled":false,"key":null,"secret":{"create":false,"name":"gitlab-agent-observability"}}},"operational_container_scanning":{"enabled":true},"privateApi":{"jwtFile":null,"listenAddress":":8155","listenNetwork":"tcp","tls":{"caCertFile":null,"certFile":null,"enabled":false,"keyFile":null}},"receptive":{"enabled":false},"secretName":null,"token":null}` | configure the agent |
 | config.kasAddress | string | `"wss://kas.gitlab.com"` | The user-facing URL for the in-cluster `agentk` |
 | config.kasHeaders | list | `[]` | add kas-headers Example: `[ "Cookie: gitlab-canary" ]` |
 | config.token | string | `nil` | put your agent token here |
@@ -72,7 +72,7 @@ helm upgrade  gitlab-agent gitlab/gitlab-agent --reuse-values
 | config.api.listenNetwork | string | `"tcp"` | Receptive agent network to listen on |
 | config.api.listenAddress | string | `":8150"` | Receptive agent address to listen on |
 | config.api.jwtFile | string | `nil` | Base64-encoded EdDSA public key to validate JWT tokens from kas. Used for receptive agent endpoint |
-| config.api.tls | object | `{"certFile":null,"enabled":false,"keyFile":null}` | Receptive agent TLS configuration |
+| config.api.tls | object | `{"certFile":null,"enabled":false,"keyFile":null,"verify":true}` | Receptive agent TLS configuration |
 | config.api.tls.enabled | bool | `false` | Enable TLS for the receptive agent endpoint |
 | config.api.tls.certFile | string | `nil` | File with X.509 certificate in PEM format for receptive agent endpoint TLS |
 | config.api.tls.keyFile | string | `nil` | File with X.509 key in PEM format for receptive agent endpoint TLS |
@@ -84,10 +84,21 @@ helm upgrade  gitlab-agent gitlab/gitlab-agent --reuse-values
 | config.privateApi.tls.certFile | string | `nil` | File with X.509 certificate in PEM format for private API endpoint TLS |
 | config.privateApi.tls.keyFile | string | `nil` | File with X.509 key in PEM format for private API endpoint TLS |
 | config.privateApi.tls.caCertFile | string | `nil` | File with X.509 certificate authority certificate in PEM format for private API endpoint TLS |
-| config.service.type | string | `"ClusterIP"` | Set the service type |
-| config.service.externalPort | int | `8150` | Set the external port |
-| config.service.internalPort | int | `8150` | Set the internal port |
-| config.service.privateApiPort | int | `8155` | Set the private api port |
+| service.type | string | `"ClusterIP"` | Set the service type |
+| service.externalPort | int | `8150` | Set the external port |
+| service.internalPort | int | `8150` | Set the internal port |
+| service.privateApiPort | int | `8155` | Set the private api port |
+| ingress.enabled | bool | `false` |  |
+| ingress.provider | string | `"nginx"` |  |
+| ingress.apiVersion | string | `"networking.k8s.io/v1"` |  |
+| ingress.configureCertManager | bool | `false` |  |
+| ingress.useNewIngressForCerts | bool | `false` |  |
+| ingress.annotations | object | `{}` |  |
+| ingress.hostname | string | `"agent.example.com"` |  |
+| ingress.tls.enabled | bool | `false` |  |
+| ingress.class | string | `nil` |  |
+| certManagerIssuer.email | string | `nil` |  |
+| certManagerIssuer.server | string | `"https://acme-v02.api.letsencrypt.org/directory"` |  |
 | extraEnv | list | `[]` | Add additional environment settings to the pod. Can be useful in proxy environments |
 | extraArgs | list | `[]` | Add additional args settings to the pod. |
 | extraVolumeMounts | list | `[]` | Add extra volume mounts |

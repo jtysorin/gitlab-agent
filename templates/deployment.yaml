@@ -119,9 +119,9 @@ spec:
               protocol: TCP
             {{- end }}
             {{- if (.Values.config.receptive).enabled }}
-            - containerPort: {{ .Values.config.service.privateApiPort }}
+            - containerPort: {{ .Values.service.privateApiPort }}
               name: {{ include "gitlab-agent.name" . }}-private-api
-            - containerPort: {{ .Values.config.service.internalPort }}
+            - containerPort: {{ .Values.service.internalPort }}
               name: {{ include "gitlab-agent.name" . }}-receptive-api
             {{- end }}
           livenessProbe:
@@ -153,7 +153,7 @@ spec:
                   fieldPath: status.podIP
             {{- if (.Values.config.receptive).enabled }}
             - name: OWN_PRIVATE_API_URL
-              value: "{{ include "gitlab-agent.ownPrivateApi.scheme" . }}://$(POD_IP):{{ .Values.config.service.privateApiPort }}"
+              value: "{{ include "gitlab-agent.ownPrivateApi.scheme" . }}://$(POD_IP):{{ .Values.service.privateApiPort }}"
             - name: POD_SELECTOR_LABELS
               value: {{ include "gitlab-agent.agentPodSelectorLabelsStr" . }}
             {{- end }}

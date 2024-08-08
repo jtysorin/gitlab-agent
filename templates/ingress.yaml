@@ -39,11 +39,11 @@ spec:
               service:
                 name: {{ include "gitlab-agent.serviceName" . }}
                 port:
-                  number: {{ .Values.config.service.externalPort }}
+                  number: {{ .Values.service.externalPort }}
             {{- else -}}
             backend:
               serviceName: {{ include "gitlab-agent.serviceName" . }}
-              servicePort: {{ .Values.config.service.externalPort }}
+              servicePort: {{ .Values.service.externalPort }}
             {{- end }}
   {{- if (and $tlsSecretName .Values.ingress.tls.enabled) }}
   tls:

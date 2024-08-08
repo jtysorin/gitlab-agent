@@ -108,6 +108,13 @@ config:
     tls:
       # -- Enable TLS for the receptive agent endpoint
       enabled: false
+
+      verify: true
+
+      # secretName:
+
+      # caSecretName:
+
       # -- File with X.509 certificate in PEM format for receptive agent endpoint TLS
       certFile:
       # -- File with X.509 key in PEM format for receptive agent endpoint TLS
@@ -131,20 +138,37 @@ config:
       # -- File with X.509 certificate authority certificate in PEM format for private API endpoint TLS
       caCertFile:
 
-  service:
-    # -- Set the service type
-    type: ClusterIP
-    # -- Set the external port
-    externalPort: 8150
-    # -- Set the internal port
-    internalPort: 8150
-    # -- Set the private api port
-    privateApiPort: 8155
-    # -- Set the loadBalancerIP
-    # loadBalancerIP:
-    # -- Set the loadBalancerSourceRanges
-    # loadBalancerSourceRanges: []
+service:
+  # -- Set the service type
+  type: ClusterIP
+  # -- Set the external port
+  externalPort: 8150
+  # -- Set the internal port
+  internalPort: 8150
+  # -- Set the private api port
+  privateApiPort: 8155
+  # -- Set the loadBalancerIP
+  # loadBalancerIP:
+  # -- Set the loadBalancerSourceRanges
+  # loadBalancerSourceRanges: []
 
+ingress:
+  enabled: false
+  provider: nginx
+  apiVersion: networking.k8s.io/v1
+  configureCertManager: false
+  useNewIngressForCerts: false
+  annotations: {}
+  hostname: agent.example.com
+  tls:
+    enabled: false
+  class:
+
+# Need to set certManagerIssuer.email before templating
+certManagerIssuer:
+  email:
+  # Configure an ACME Issuer in cert-manager. Only used if global.ingress.configureCertmanager is true.
+  server: https://acme-v02.api.letsencrypt.org/directory
 
 # -- Add additional environment settings to the pod. Can be useful in
 # proxy environments
