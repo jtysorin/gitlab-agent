@@ -73,7 +73,7 @@ spec:
             {{- range .Values.extraArgs }}
             - {{ . }}
             {{- end }}
-            {{- if .Values.config.receptive.enabled }}
+            {{- if (.Values.config.receptive).enabled }}
             {{- if .Values.config.api.listenNetwork }}
             - --receptive-listen-network={{ .Values.config.api.listenNetwork }}
             {{- end }}
@@ -118,7 +118,7 @@ spec:
               containerPort: 8080
               protocol: TCP
             {{- end }}
-            {{- if .Values.config.receptive.enabled }}
+            {{- if (.Values.config.receptive).enabled }}
             - containerPort: {{ .Values.config.service.privateApiPort }}
               name: {{ include "gitlab-agent.name" . }}-private-api
             - containerPort: {{ .Values.config.service.internalPort }}
@@ -151,7 +151,7 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: status.podIP
-            {{- if .Values.config.receptive.enabled }}
+            {{- if (.Values.config.receptive).enabled }}
             - name: OWN_PRIVATE_API_URL
               value: "{{ include "gitlab-agent.ownPrivateApi.scheme" . }}://$(POD_IP):{{ .Values.config.service.privateApiPort }}"
             - name: POD_SELECTOR_LABELS

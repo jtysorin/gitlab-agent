@@ -1,4 +1,4 @@
-{{- if .Values.config.receptive.enabled -}}
+{{- if (.Values.config.receptive).enabled -}}
 {{- if .Values.ingress.enabled -}}
 {{- $tlsSecretName := (include "gitlab-agent.tlsSecretName" .) -}}
 apiVersion: {{ .Values.ingress.apiVersion }}
