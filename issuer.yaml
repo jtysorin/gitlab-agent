@@ -1,4 +1,4 @@
-{{ if (.Values.ingress).configureCertManager }}
+{{ if and (.Values.ingress).enabled (.Values.ingress).configureCertManager }}
 apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
@@ -9,9 +9,9 @@ metadata:
 spec:
   acme:
     # The ACME server URL
-    server: {{ .Values.certManagerIssuer.server | quote }}
+    server: {{ .Values.certmanager-issuer.server | quote }}
     # Email address used for ACME registration
-    email: {{ required "You must provide an email to associate with your TLS certificates. Please set certManager_issuer.email" .Values.certManagerIssuer.email | quote }}
+    email: {{ required "You must provide an email to associate with your TLS certificates. Please set certManager_issuer.email" .Values.certmanager-issuer.email | quote }}
     # Name of a secret used to store the ACME account private key
     privateKeySecretRef:
       name: {{ .Release.Name }}-acme-key
@@ -20,5 +20,5 @@ spec:
       - selector: {}
         http01:
           ingress:
-            {{ include "certManager-issuer.http01.ingress.class.spec" . -}}
+            {{ include "certmanager-issuer.http01.ingress.class.spec" . -}}
 {{ end }}

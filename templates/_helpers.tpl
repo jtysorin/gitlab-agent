@@ -211,7 +211,7 @@ acme.cert-manager.io/http01-edit-in-place: "true"
 
 {{/*
 Returns the secret name for the Secret containing the TLS certificate and key.
-Uses `ingress.tls.secretName` first and falls back to `global.ingress.tls.secretName`
+Uses `ingress.tls.secretName` first and falls back to `ingress.tls.secretName`
 if there is a shared tls secret for all ingresses.
 */}}
 {{- define "gitlab-agent.tlsSecretName" -}}
@@ -219,9 +219,14 @@ if there is a shared tls secret for all ingresses.
 {{- if .Values.ingress.configureCertManager -}}
 {{- $secretName = (printf "%s-kas-tls" .Release.Name) -}}
 {{- else -}}
-{{- $secretName = (include "gitlab-agent.tlsSecretName" .) -}}
+{{- $secretName = (include "gitlab-agent.wildcard-self-signed-cert-name" .) -}}
 {{- end -}}
 {{- $secretName -}}
+{{- end -}}
+
+{{/* selfsigned cert for when other options aren't provided */}}
+{{- define "gitlab-agent.wildcard-self-signed-cert-name" -}}
+{{- default (printf "%s-wildcard-tls" .Release.Name) .Values.ingress.tls.secretName -}}
 {{- end -}}
 
 {{/*
@@ -252,7 +257,7 @@ It is still required by some ingress providers, such as GKE Ingress.
 
 Ref: https://gitlab.com/gitlab-org/charts/gitlab/-/blob/master/charts/certmanager-issuer/templates/_helpers.tpl
 */}}
-{{- define "certManager-issuer.http01.ingress.class.spec" -}}
+{{- define "certmanager-issuer.http01.ingress.class.spec" -}}
 {{- $ingressClassName := include "ingress.class.name" . -}}
 {{- if ne "none" $ingressClassName -}}
 {{-   if .Values.ingress.useNewIngressForCerts | default false -}}

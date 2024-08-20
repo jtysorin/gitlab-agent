@@ -9,3 +9,11 @@ home: https://gitlab.com/gitlab-org/charts/gitlab-agent
 sources:
   - https://gitlab.com/gitlab-org/charts/gitlab-agent
   - https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent
+dependencies:
+  - name: cert-manager
+    version: 1.12.12
+    repository: https://charts.jetstack.io/
+    condition: certManager.install
+    alias: certManager
+  - name: certmanager-issuer
+    version: '*.*.*'
