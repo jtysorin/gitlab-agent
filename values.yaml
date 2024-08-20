@@ -92,6 +92,8 @@ config:
   operational_container_scanning:
     # -- enables automatic RBAC creation for the operational container scanning feature
     enabled: true
+    # -- optionally set the trivyK8sWrapperImage
+    trivyK8sWrapperImage: null
 
 # -- Add additional environment settings to the pod. Can be useful in
 # proxy environments

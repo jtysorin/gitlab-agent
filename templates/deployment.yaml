@@ -114,6 +114,10 @@ spec:
             {{- if (.Values.config.operational_container_scanning).enabled }}
             - name: OCS_SERVICE_ACCOUNT_NAME
               value: {{ include "gitlab-agent.ocs.serviceAccountName" . }}
+            {{- if (.Values.config.operational_container_scanning).trivyK8sWrapperImage }}
+            - name: TRIVY_K8S_WRAPPER_IMAGE
+              value: {{ .Values.config.operational_container_scanning.trivyK8sWrapperImage }}
+            {{- end }}
             {{- end }}
             {{- if (.Values.resources.limits).cpu }}
             - name: GOMAXPROCS
