@@ -1,4 +1,4 @@
-{{ if (pluck "configureCertManager" (.Values.global).ingress (dict "configureCertManager" false) | first) }}
+{{ if and (.Values.global.ingress.enabled) (pluck "configureCertManager" (.Values.global).ingress (dict "configureCertManager" false) | first) }}
 apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
