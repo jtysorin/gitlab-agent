@@ -33,7 +33,7 @@ It is still required by some ingress providers, such as GKE Ingress.
   See: https://docs.gitlab.com/charts/releases/7_0.html#bundled-certmanager
 */}}
 {{- define "certmanager-issuer.http01.ingress.class.spec" -}}
-{{- $ingressCfg := dict "global" $.Values.global.ingress "local" .ingress "context" $ -}}
+{{- $ingressCfg := dict "global" ($.Values.global).ingress "local" .ingress "context" $ -}}
 {{- $ingressClassName := include "ingress.class.name" $ingressCfg -}}
 {{- if ne "none" $ingressClassName -}}
 {{-   $useNewIngressClassNameField := $ingressCfg.values.global.useNewIngressForCerts | default false -}}
@@ -86,7 +86,7 @@ imagePullSecrets:
 Return priorityClassName for Pod definitions
 */}}
 {{- define "certmanager-issuer.priorityClassName" -}}
-{{- $pcName := .Values.global.priorityClassName -}}
+{{- $pcName := (.Values.global).priorityClassName -}}
 {{- if $pcName }}
 priorityClassName: {{ $pcName }}
 {{- end -}}
@@ -100,8 +100,8 @@ Format:
 */}}
 {{- define "gitlab.helper.image" -}}
 {{- $gitlabVersion := "" -}}
-{{- if .context.Values.global.gitlabVersion -}}
-{{-   $gitlabVersion = include "gitlab.parseAppVersion" (dict "appVersion" .context.Values.global.gitlabVersion "prepend" "true") -}}
+{{- if (.context.Values.global).gitlabVersion -}}
+{{-   $gitlabVersion = include "gitlab.parseAppVersion" (dict "appVersion" (.context.Values.global).gitlabVersion "prepend" "true") -}}
 {{- end -}}
 {{- $tag := coalesce .image.tag $gitlabVersion "master" -}}
 {{- $tagSuffix := include "gitlab.image.tagSuffix" .context -}}
@@ -112,7 +112,7 @@ Format:
 Constructs kubectl image value.
 */}}
 {{- define "gitlab.kubectl.image" -}}
-{{- include "gitlab.helper.image" (dict "context" . "image" .Values.global.kubectl.image) -}}
+{{- include "gitlab.helper.image" (dict "context" . "image" (.Values.global).kubectl.image) -}}
 {{- end -}}
 
 {{/*
@@ -120,7 +120,7 @@ Allow configuring a standard suffix on all images in chart
 */}}
 {{- define "gitlab.image.tagSuffix" -}}
 {{- if hasKey . "Values" -}}
-{{ .Values.global.image.tagSuffix }}
+{{ (.Values.global).image.tagSuffix }}
 {{- else if hasKey . "global" -}}
 {{ .global.image.tagSuffix }}
 {{- else }}

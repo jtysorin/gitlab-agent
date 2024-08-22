@@ -201,9 +201,9 @@ Ingress name
 Cert Manager Annotations
 */}}
 {{- define "gitlab-agent.cert_manager_annotations" -}}
-{{- if .Values.global.ingress.configureCertManager -}}
+{{- if (.Values.global).ingress.configureCertManager -}}
 cert-manager.io/issuer: "{{ .Release.Name }}-issuer"
-{{-   if not .Values.global.ingress.useNewIngressForCerts }}
+{{-   if not (.Values.global).ingress.useNewIngressForCerts }}
 acme.cert-manager.io/http01-edit-in-place: "true"
 {{-   end -}}
 {{- end -}}
@@ -216,7 +216,7 @@ if there is a shared tls secret for all ingresses.
 */}}
 {{- define "gitlab-agent.tlsSecretName" -}}
 {{- $secretName := "" -}}
-{{- if .Values.global.ingress.configureCertManager -}}
+{{- if (.Values.global).ingress.configureCertManager -}}
 {{- $secretName = (printf "%s-kas-tls" .Release.Name) -}}
 {{- else -}}
 {{- $secretName = (include "gitlab-agent.wildcard-self-signed-cert-name" .) -}}
@@ -226,7 +226,7 @@ if there is a shared tls secret for all ingresses.
 
 {{/* selfsigned cert for when other options aren't provided */}}
 {{- define "gitlab-agent.wildcard-self-signed-cert-name" -}}
-{{- default (printf "%s-wildcard-tls" .Release.Name) .Values.global.ingress.tls.secretName -}}
+{{- default (printf "%s-wildcard-tls" .Release.Name) (.Values.global).ingress.tls.secretName -}}
 {{- end -}}
 
 {{/*
@@ -238,10 +238,10 @@ to the release name suffixed with `-nginx`.
 Ref: https://gitlab.com/gitlab-org/charts/gitlab/-/blob/master/templates/_ingress.tpl
 */}}
 {{- define "ingress.class.name" -}}
-{{-   if kindIs "invalid" .Values.global.ingress.class -}}
+{{-   if kindIs "invalid" (.Values.global).ingress.class -}}
 {{-     printf "%s-nginx" .Release.Name -}}
 {{-   else -}}
-{{-     .Values.global.ingress.class -}}
+{{-     (.Values.global).ingress.class -}}
 {{-   end -}}
 {{- end -}}
 
@@ -260,7 +260,7 @@ Ref: https://gitlab.com/gitlab-org/charts/gitlab/-/blob/master/charts/certmanage
 {{- define "certmanager-issuer.http01.ingress.class.spec" -}}
 {{- $ingressClassName := include "ingress.class.name" . -}}
 {{- if ne "none" $ingressClassName -}}
-{{-   if .Values.global.ingress.useNewIngressForCerts | default false -}}
+{{-   if (.Values.global).ingress.useNewIngressForCerts | default false -}}
 ingressClassName: {{ $ingressClassName }}
 {{-   else -}}
 class: {{ $ingressClassName }}

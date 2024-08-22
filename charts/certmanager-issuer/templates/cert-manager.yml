@@ -1,4 +1,4 @@
-{{ if (pluck "configureCertManager" .Values.global.ingress (dict "configureCertManager" false) | first) }}
+{{ if (pluck "configureCertManager" (.Values.global).ingress (dict "configureCertManager" false) | first) }}
 apiVersion: v1
 kind: ConfigMap
 metadata:

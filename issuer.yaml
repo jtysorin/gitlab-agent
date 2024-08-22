@@ -1,4 +1,4 @@
-{{ if and (.Values.global.ingress).enabled (.Values.global.ingress).configureCertManager }}
+{{ if and ((.Values.global).ingress).enabled ((.Values.global).ingress).configureCertManager }}
 apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
