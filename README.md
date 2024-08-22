@@ -88,17 +88,26 @@ helm upgrade  gitlab-agent gitlab/gitlab-agent --reuse-values
 | service.externalPort | int | `8150` | Set the external port |
 | service.internalPort | int | `8150` | Set the internal port |
 | service.privateApiPort | int | `8155` | Set the private api port |
-| ingress.enabled | bool | `false` |  |
-| ingress.provider | string | `"nginx"` |  |
-| ingress.apiVersion | string | `"networking.k8s.io/v1"` |  |
-| ingress.configureCertManager | bool | `false` |  |
-| ingress.useNewIngressForCerts | bool | `false` |  |
-| ingress.annotations | object | `{}` |  |
-| ingress.hostname | string | `"agent.example.com"` |  |
-| ingress.tls.enabled | bool | `false` |  |
-| ingress.class | string | `nil` |  |
-| certManagerIssuer.email | string | `nil` |  |
-| certManagerIssuer.server | string | `"https://acme-v02.api.letsencrypt.org/directory"` |  |
+| global.image | object | `{}` |  |
+| global.ingress.enabled | bool | `false` |  |
+| global.ingress.provider | string | `"nginx"` |  |
+| global.ingress.apiVersion | string | `"networking.k8s.io/v1"` |  |
+| global.ingress.configureCertManager | bool | `true` |  |
+| global.ingress.useNewIngressForCerts | bool | `false` |  |
+| global.ingress.annotations | object | `{}` |  |
+| global.ingress.hostname | string | `"agent.example.com"` |  |
+| global.ingress.tls.enabled | bool | `false` |  |
+| global.ingress.tls.secretName | string | `nil` |  |
+| global.ingress.class | string | `nil` |  |
+| global.kubectl.image.repository | string | `"registry.gitlab.com/gitlab-org/build/cng/kubectl"` |  |
+| global.kubectl.securityContext.runAsUser | int | `65534` |  |
+| global.kubectl.securityContext.fsGroup | int | `65534` |  |
+| certmanager-issuer.email | string | `nil` |  |
+| certmanager-issuer.server | string | `"https://acme-v02.api.letsencrypt.org/directory"` |  |
+| certmanager.install | bool | `true` |  |
+| certmanager.installCRDs | bool | `true` |  |
+| certmanager.nameOverride | string | `"cert-manager"` |  |
+| certmanager.rbac.create | bool | `true` |  |
 | extraEnv | list | `[]` | Add additional environment settings to the pod. Can be useful in proxy environments |
 | extraArgs | list | `[]` | Add additional args settings to the pod. |
 | extraVolumeMounts | list | `[]` | Add extra volume mounts |

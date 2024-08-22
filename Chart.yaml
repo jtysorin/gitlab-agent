@@ -13,7 +13,7 @@ dependencies:
   - name: cert-manager
     version: 1.12.12
     repository: https://charts.jetstack.io/
-    condition: certManager.install
-    alias: certManager
+    condition: certmanager.install
+    alias: certmanager
   - name: certmanager-issuer
     version: '*.*.*'

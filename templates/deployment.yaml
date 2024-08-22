@@ -120,9 +120,9 @@ spec:
             {{- end }}
             {{- if (.Values.config.receptive).enabled }}
             - containerPort: {{ .Values.service.privateApiPort }}
-              name: {{ include "gitlab-agent.name" . }}-private-api
+              name: ag-private-api
             - containerPort: {{ .Values.service.internalPort }}
-              name: {{ include "gitlab-agent.name" . }}-receptive-api
+              name: ag-receptiv-api
             {{- end }}
           livenessProbe:
             httpGet:

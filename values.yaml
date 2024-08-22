@@ -152,23 +152,53 @@ service:
   # -- Set the loadBalancerSourceRanges
   # loadBalancerSourceRanges: []
 
-ingress:
-  enabled: false
-  provider: nginx
-  apiVersion: networking.k8s.io/v1
-  configureCertManager: false
-  useNewIngressForCerts: false
-  annotations: {}
-  hostname: agent.example.com
-  tls:
-    enabled: false
-  class:
+global:
+  image: {}
 
-# Need to set certManagerIssuer.email before templating
-certManagerIssuer:
+  ingress:
+    enabled: false
+    provider: nginx
+    apiVersion: networking.k8s.io/v1
+    configureCertManager: true
+    useNewIngressForCerts: false
+    annotations: {}
+    hostname: agent.example.com # TODO: change to your domain
+    tls:
+      enabled: false
+      secretName:
+    class:
+
+  ## kubectl image used by hooks to carry out specific jobs
+  kubectl:
+    image:
+      repository: registry.gitlab.com/gitlab-org/build/cng/kubectl
+      # Default tag is `global.gitlabVersion` or `master` if the former one is undefined.
+      # tag: master
+      # pullPolicy: IfNotPresent
+      # pullSecrets: []
+    securityContext:
+      # in most base images, this is `nobody:nogroup`
+      runAsUser: 65534
+      fsGroup: 65534
+
+# Need to set certmanager-issuer.email before templating
+certmanager-issuer:
   email:
-  # Configure an ACME Issuer in cert-manager. Only used if global.ingress.configureCertmanager is true.
+  # Configure an ACME Issuer in cert-manager. Only used if global.ingress.configureCertManager is true.
   server: https://acme-v02.api.letsencrypt.org/directory
+
+## Installation & configuration of jetstack/cert-manager
+## See requirements.yaml for current version
+certmanager:
+  # Install cert-manager chart. Set to false if you already have cert-manager
+  # installed or if you are not using cert-manager.
+  install: true
+  installCRDs: true
+  nameOverride: cert-manager
+  # Other cert-manager configurations from upstream
+  # See https://github.com/jetstack/cert-manager/blob/master/deploy/charts/cert-manager/README#configuration
+  rbac:
+    create: true
 
 # -- Add additional environment settings to the pod. Can be useful in
 # proxy environments
