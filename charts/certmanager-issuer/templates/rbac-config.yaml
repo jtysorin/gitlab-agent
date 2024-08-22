@@ -1,4 +1,4 @@
-{{ if and .Values.rbac.create (pluck "configureCertManager" (.Values.global).ingress (dict "configureCertManager" false) | first) }}
+{{ if and .Values.rbac.create (hasKey .Values.global "ingress") (pluck "configureCertManager" (.Values.global).ingress (dict "configureCertManager" false) | first) }}
 apiVersion: v1
 kind: ServiceAccount
 metadata:

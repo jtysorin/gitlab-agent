@@ -1,4 +1,4 @@
-{{ if (pluck "configureCertManager" (.Values.global).ingress (dict "configureCertManager" false) | first) }}
+{{ if and (hasKey .Values.global "ingress") (pluck "configureCertManager" (.Values.global).ingress (dict "configureCertManager" false) | first) }}
 {{- $imageCfg := dict "global" (.Values.global).image "local" (.Values.global).kubectl.image -}}
 apiVersion: batch/v1
 kind: Job
