@@ -1,14 +1,14 @@
 {{- if (.Values.config.receptive).enabled -}}
-{{- if .Values.ingress.enabled -}}
+{{- if .Values.global.ingress.enabled -}}
 {{- $tlsSecretName := (include "gitlab-agent.tlsSecretName" .) -}}
-apiVersion: {{ .Values.ingress.apiVersion }}
+apiVersion: {{ .Values.global.ingress.apiVersion }}
 kind: Ingress
 metadata:
   name: {{ include "gitlab-agent.ingressName" . }}
   labels:
     {{- include "gitlab-agent.labels" . | nindent 4 }}
   annotations:
-    {{- if eq "nginx" .Values.ingress.provider }}
+    {{- if eq "nginx" .Values.global.ingress.provider }}
     nginx.ingress.kubernetes.io/proxy-buffering: "off"
     nginx.ingress.kubernetes.io/custom-http-errors: ""
     {{- end }}
@@ -23,17 +23,17 @@ metadata:
     {{- end }}
     {{- end }}
     {{- include "gitlab-agent.cert_manager_annotations" . | nindent 4 }}
-  {{- range $key, $value := .Values.ingress.annotations }}
+  {{- range $key, $value := .Values.global.ingress.annotations }}
   {{ $key }}: {{ $value | quote }}
   {{- end }}
 spec:
   ingressClassName: "{{ .Release.Name }}-nginx"
   rules:
-    - host: {{ .Values.ingress.hostname }}
+    - host: {{ .Values.global.ingress.hostname }}
       http:
         paths:
           - path: "/"
-            {{- if (eq .Values.ingress.apiVersion "networking.k8s.io/v1") }}
+            {{- if (eq .Values.global.ingress.apiVersion "networking.k8s.io/v1") }}
             pathType: "Prefix"
             backend:
               service:
@@ -45,10 +45,10 @@ spec:
               serviceName: {{ include "gitlab-agent.serviceName" . }}
               servicePort: {{ .Values.service.externalPort }}
             {{- end }}
-  {{- if (and $tlsSecretName .Values.ingress.tls.enabled) }}
+  {{- if (and $tlsSecretName .Values.global.ingress.tls.enabled) }}
   tls:
     - hosts:
-        - {{ .Values.ingress.hostname }}
+        - {{ .Values.global.ingress.hostname }}
       secretName: {{ $tlsSecretName }}
   {{- else }}
   tls: []
