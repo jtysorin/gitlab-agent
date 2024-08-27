@@ -103,7 +103,7 @@ config:
     # -- Receptive agent address to listen on
     listenAddress: :8150
     # -- Base64-encoded EdDSA public key to validate JWT tokens from kas. Used for receptive agent endpoint
-    jwtFile:
+    jwt:
     # -- Receptive agent TLS configuration
     tls:
       # -- Enable TLS for the receptive agent endpoint
@@ -125,8 +125,6 @@ config:
     listenNetwork: tcp
     # -- Private API address to listen on
     listenAddress: :8155
-    # -- Base64-encoded secret for JWT token creation and validation for agentk to agentk private API access
-    jwtFile:
     # -- Private API TLS configuration
     tls:
       # -- Enable TLS for the private API endpoint

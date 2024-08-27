@@ -55,7 +55,7 @@ helm upgrade  gitlab-agent gitlab/gitlab-agent --reuse-values
 | securityContext | object | `{}` | set securityContext Example `{ "capabilities": { "drop": [ "ALL" ] }, "readOnlyRootFilesystem": true, "runAsNonRoot": true, "runAsUser": 1000 }` |
 | podAnnotations | object | `{"prometheus.io/path":"/metrics","prometheus.io/port":"8080","prometheus.io/scrape":"true"}` | set podAnnotations |
 | serviceMonitor.enabled | bool | `false` | Specifies whether to create a ServiceMonitor resource for collecting Prometheus metrics |
-| config | object | `{"api":{"jwtFile":null,"listenAddress":":8150","listenNetwork":"tcp","tls":{"certFile":null,"enabled":false,"keyFile":null,"verify":true}},"kasAddress":"wss://kas.gitlab.com","kasCaCert":null,"kasHeaders":[],"observability":{"enabled":true,"tls":{"cert":null,"enabled":false,"key":null,"secret":{"create":false,"name":"gitlab-agent-observability"}}},"operational_container_scanning":{"enabled":true},"privateApi":{"jwtFile":null,"listenAddress":":8155","listenNetwork":"tcp","tls":{"caCertFile":null,"certFile":null,"enabled":false,"keyFile":null}},"receptive":{"enabled":false},"secretName":null,"token":null}` | configure the agent |
+| config | object | `{"api":{"jwt":null,"listenAddress":":8150","listenNetwork":"tcp","tls":{"certFile":null,"enabled":false,"keyFile":null,"verify":true}},"kasAddress":"wss://kas.gitlab.com","kasCaCert":null,"kasHeaders":[],"observability":{"enabled":true,"tls":{"cert":null,"enabled":false,"key":null,"secret":{"create":false,"name":"gitlab-agent-observability"}}},"operational_container_scanning":{"enabled":true},"privateApi":{"listenAddress":":8155","listenNetwork":"tcp","tls":{"caCertFile":null,"certFile":null,"enabled":false,"keyFile":null}},"receptive":{"enabled":false},"secretName":null,"token":null}` | configure the agent |
 | config.kasAddress | string | `"wss://kas.gitlab.com"` | The user-facing URL for the in-cluster `agentk` |
 | config.kasHeaders | list | `[]` | add kas-headers Example: `[ "Cookie: gitlab-canary" ]` |
 | config.token | string | `nil` | put your agent token here |
@@ -71,14 +71,13 @@ helm upgrade  gitlab-agent gitlab/gitlab-agent --reuse-values
 | config.receptive.enabled | bool | `false` | Enable receptive agent |
 | config.api.listenNetwork | string | `"tcp"` | Receptive agent network to listen on |
 | config.api.listenAddress | string | `":8150"` | Receptive agent address to listen on |
-| config.api.jwtFile | string | `nil` | Base64-encoded EdDSA public key to validate JWT tokens from kas. Used for receptive agent endpoint |
+| config.api.jwt | string | `nil` | Base64-encoded EdDSA public key to validate JWT tokens from kas. Used for receptive agent endpoint |
 | config.api.tls | object | `{"certFile":null,"enabled":false,"keyFile":null,"verify":true}` | Receptive agent TLS configuration |
 | config.api.tls.enabled | bool | `false` | Enable TLS for the receptive agent endpoint |
 | config.api.tls.certFile | string | `nil` | File with X.509 certificate in PEM format for receptive agent endpoint TLS |
 | config.api.tls.keyFile | string | `nil` | File with X.509 key in PEM format for receptive agent endpoint TLS |
 | config.privateApi.listenNetwork | string | `"tcp"` | Private API network to listen on |
 | config.privateApi.listenAddress | string | `":8155"` | Private API address to listen on |
-| config.privateApi.jwtFile | string | `nil` | Base64-encoded secret for JWT token creation and validation for agentk to agentk private API access |
 | config.privateApi.tls | object | `{"caCertFile":null,"certFile":null,"enabled":false,"keyFile":null}` | Private API TLS configuration |
 | config.privateApi.tls.enabled | bool | `false` | Enable TLS for the private API endpoint |
 | config.privateApi.tls.certFile | string | `nil` | File with X.509 certificate in PEM format for private API endpoint TLS |
