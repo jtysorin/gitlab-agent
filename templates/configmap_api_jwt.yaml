@@ -1,0 +1,10 @@
+{{- if .Values.config.api.jwtFile }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "gitlab-agent.fullname" . }}-api-jwt
+  labels:
+    {{- include "gitlab-agent.labels" . | nindent 4 }}
+data:
+  jwt_file: {{ .Values.config.api.jwtFile | quote }}
+{{- end }}
