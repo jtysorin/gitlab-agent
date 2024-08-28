@@ -109,8 +109,8 @@ spec:
             {{- if .Values.config.privateApi.tls.keyFile }}
             - --private-api-key-file={{ .Values.config.privateApi.tls.keyFile }}
             {{- end }}
-            {{- if .Values.config.privateApi.tls.caCertFile }}
-            - --private-api-ca-cert-file={{ .Values.config.privateApi.tls.caCertFile }}
+            {{- if .Values.config.privateApi.tls.caCert }}
+            - --private-api-ca-cert-file=/etc/agentk/config/private-api-ca.crt
             {{- end }}
             {{- end }}
             {{- end }}
@@ -198,7 +198,7 @@ spec:
               mountPath: /etc/agentk/observability-secrets
               readOnly: true
             {{- end }}
-            {{- if .Values.config.kasCaCert }}
+            {{- if or .Values.config.kasCaCert .Values.config.privateApi.tls.caCert }}
             - name: config-volume
               mountPath: /etc/agentk/config
               readOnly: true
@@ -248,7 +248,7 @@ spec:
             defaultMode: 0444
             secretName: {{ include "gitlab-agent.observabilitySecretName" . }}
         {{- end }}
-        {{- if .Values.config.kasCaCert }}
+        {{- if or .Values.config.kasCaCert .Values.config.privateApi.tls.caCert }}
         - name: config-volume
           configMap:
             defaultMode: 0444

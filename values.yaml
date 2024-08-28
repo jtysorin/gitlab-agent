@@ -134,7 +134,7 @@ config:
       # -- File with X.509 key in PEM format for private API endpoint TLS
       keyFile:
       # -- File with X.509 certificate authority certificate in PEM format for private API endpoint TLS
-      caCertFile:
+      caCert:
 
 service:
   # -- Set the service type
