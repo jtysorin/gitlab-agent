@@ -100,7 +100,7 @@ spec:
             - --private-api-listen-address={{ .Values.config.privateApi.listenAddress }}
             {{- end }}
             {{- if (.Values.config.receptive).enabled }}
-            - --private-api-jwt-file=/etc/agentk/private-api-jwt/jwt
+            - --private-api-jwt-file=/etc/agentk/secrets/private-api-jwt
             {{- end }}
             {{- if ((.Values.config.privateApi).tls).enabled }}
             {{- if ((.Values.config.privateApi).tls).cert }}
@@ -215,11 +215,6 @@ spec:
               mountPath: /etc/agentk/api-jwt
               readOnly: true
             {{- end }}
-            {{- if (.Values.config.receptive).enabled }}
-            - name: private-api-jwt-volume
-              mountPath: /etc/agentk/private-api-jwt
-              readOnly: true
-            {{- end }}
             {{- if .Values.extraVolumeMounts }}
             {{- toYaml .Values.extraVolumeMounts | nindent 12 }}
             {{- end }}
@@ -272,11 +267,6 @@ spec:
         - name: api-jwt-volume
           secret:
             secretName: {{ include "gitlab-agent.fullname" . }}-api-jwt
-        {{- end }}
-        {{- if (.Values.config.receptive).enabled }}
-        - name: private-api-jwt-volume
-          secret:
-            secretName: {{ include "gitlab-agent.fullname" . }}-private-api-jwt
         {{- end }}
         {{- if .Values.extraVolumes }}
         {{- toYaml .Values.extraVolumes | nindent 8 }}
