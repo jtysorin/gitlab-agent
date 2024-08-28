@@ -56,7 +56,7 @@ spec:
           terminationMessagePolicy: {{ .Values.terminationMessagePolicy }}
           args:
             - --token-file=/etc/agentk/secrets/token
-            {{- if not .Values.config.receptive.enabled }}
+            {{- if not (.Values.config.receptive).enabled }}
             - --kas-address={{ .Values.config.kasAddress }}
             {{- end }}
             {{- if .Values.config.kasCaCert }}
@@ -93,23 +93,23 @@ spec:
             - --receptive-key-file=/etc/agentk/secrets/api-tls-key
             {{- end }}
             {{- end }}
-            {{- if .Values.config.privateApi.listenNetwork }}
+            {{- if (.Values.config.privateApi).listenNetwork }}
             - --private-api-listen-network={{ .Values.config.privateApi.listenNetwork }}
             {{- end }}
-            {{- if .Values.config.privateApi.listenAddress }}
+            {{- if (.Values.config.privateApi).listenAddress }}
             - --private-api-listen-address={{ .Values.config.privateApi.listenAddress }}
             {{- end }}
             {{- if (.Values.config.receptive).enabled }}
             - --private-api-jwt-file=/etc/agentk/private-api-jwt/jwt
             {{- end }}
-            {{- if .Values.config.privateApi.tls.enabled }}
-            {{- if .Values.config.privateApi.tls.cert }}
+            {{- if ((.Values.config.privateApi).tls).enabled }}
+            {{- if ((.Values.config.privateApi).tls).cert }}
             - --private-api-cert-file=/etc/agentk/secrets/private-api-tls-cert
             {{- end }}
-            {{- if .Values.config.privateApi.tls.key }}
+            {{- if ((.Values.config.privateApi).tls).key }}
             - --private-api-key-file=/etc/agentk/secrets/private-api-tls-key
             {{- end }}
-            {{- if .Values.config.privateApi.tls.caCert }}
+            {{- if ((.Values.config.privateApi).tls).caCert }}
             - --private-api-ca-cert-file=/etc/agentk/config/private-api-ca.crt
             {{- end }}
             {{- end }}
@@ -191,10 +191,10 @@ spec:
             {{- if or
                 .Values.config.token
                 .Values.config.secretName
-                .Values.config.api.tls.cert
-                .Values.config.api.tls.key
-                .Values.config.privateApi.tls.cert
-                .Values.config.privateApi.tls.key
+                ((.Values.config.api).tls).cert
+                ((.Values.config.api).tls).key
+                ((.Values.config.privateApi).tls).cert
+                ((.Values.config.privateApi).tls).key
              }}
             - name: secret-volume
               mountPath: /etc/agentk/secrets
@@ -205,12 +205,12 @@ spec:
               mountPath: /etc/agentk/observability-secrets
               readOnly: true
             {{- end }}
-            {{- if or .Values.config.kasCaCert .Values.config.privateApi.tls.caCert }}
+            {{- if or .Values.config.kasCaCert ((.Values.config.privateApi).tls).caCert }}
             - name: config-volume
               mountPath: /etc/agentk/config
               readOnly: true
             {{- end }}
-            {{- if .Values.config.api.jwt }}
+            {{- if (.Values.config.api).jwt }}
             - name: api-jwt-volume
               mountPath: /etc/agentk/api-jwt
               readOnly: true
@@ -246,10 +246,10 @@ spec:
         {{- if or
             .Values.config.token
             .Values.config.secretName
-            .Values.config.api.tls.cert
-            .Values.config.api.tls.key
-            .Values.config.privateApi.tls.cert
-            .Values.config.privateApi.tls.key
+            ((.Values.config.api).tls).cert
+            ((.Values.config.api).tls).key
+            ((.Values.config.privateApi).tls).cert
+            ((.Values.config.privateApi).tls).key
         }}
         - name: secret-volume
           secret:
@@ -262,13 +262,13 @@ spec:
             defaultMode: 0444
             secretName: {{ include "gitlab-agent.observabilitySecretName" . }}
         {{- end }}
-        {{- if or .Values.config.kasCaCert .Values.config.privateApi.tls.caCert }}
+        {{- if or .Values.config.kasCaCert ((.Values.config.privateApi).tls).caCert }}
         - name: config-volume
           configMap:
             defaultMode: 0444
             name: {{ include "gitlab-agent.fullname" . }}
         {{- end }}
-        {{- if .Values.config.api.jwt }}
+        {{- if (.Values.config.api).jwt }}
         - name: api-jwt-volume
           secret:
             secretName: {{ include "gitlab-agent.fullname" . }}-api-jwt

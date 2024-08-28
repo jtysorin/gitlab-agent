@@ -1,6 +1,6 @@
 {{- if or
     .Values.config.kasCaCert
-    .Values.config.privateApi.tls.caCert
+    ((.Values.config.privateApi).tls).caCert
 }}
 apiVersion: v1
 kind: ConfigMap
