@@ -101,39 +101,34 @@ config:
     # -- Receptive agent network to listen on
     listenNetwork: tcp
     # -- Receptive agent address to listen on
-    listenAddress: :8150
-    # -- Base64-encoded EdDSA public key to validate JWT tokens from kas. Used for receptive agent endpoint
+    listenAddress: :8082
+    # -- Base64-encoded EdDSA public key to validate JWT tokens from kas. Used for api endpoint
     jwt:
     # -- Receptive agent TLS configuration
     tls:
-      # -- Enable TLS for the receptive agent endpoint
+      # -- Enable TLS for the api endpoint
       enabled: false
-
+      # -- Enable TLS certificate verification for the api endpoint
       verify: true
-
-      # secretName:
-
-      # caSecretName:
-
-      # -- File with X.509 certificate in PEM format for receptive agent endpoint TLS
-      certFile:
-      # -- File with X.509 key in PEM format for receptive agent endpoint TLS
-      keyFile:
+      # -- X.509 certificate in PEM format for api endpoint TLS
+      cert:
+      # -- X.509 key in PEM format for api endpoint TLS
+      key:
 
   privateApi:
     # -- Private API network to listen on
     listenNetwork: tcp
     # -- Private API address to listen on
-    listenAddress: :8155
+    listenAddress: :8081
     # -- Private API TLS configuration
     tls:
       # -- Enable TLS for the private API endpoint
       enabled: false
-      # -- File with X.509 certificate in PEM format for private API endpoint TLS
-      certFile:
-      # -- File with X.509 key in PEM format for private API endpoint TLS
-      keyFile:
-      # -- File with X.509 certificate authority certificate in PEM format for private API endpoint TLS
+      # -- X.509 certificate in PEM format for private API endpoint TLS
+      cert:
+      # -- X.509 key in PEM format for private API endpoint TLS
+      key:
+      # -- X.509 certificate authority certificate in PEM format for private API endpoint TLS
       caCert:
 
 service:

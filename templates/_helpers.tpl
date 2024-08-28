@@ -90,7 +90,7 @@ Secret Name
 {{- if .Values.config.secretName }}
 {{- .Values.config.secretName }}
 {{- else }}
-{{- printf "%s-token" (include "gitlab-agent.fullname" .) -}}
+{{- printf "%s-secret" (include "gitlab-agent.fullname" .) -}}
 {{- end }}
 {{- end }}
 

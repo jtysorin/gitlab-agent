@@ -86,11 +86,11 @@ spec:
             - --receptive-jwt-file=/etc/agentk/api-jwt/jwt
             {{- end }}
             {{- if .Values.config.api.tls.enabled }}
-            {{- if .Values.config.api.tls.certFile }}
-            - --receptive-cert-file={{ .Values.config.api.tls.certFile }}
+            {{- if .Values.config.api.tls.cert }}
+            - --receptive-cert-file=/etc/agentk/secrets/api-tls-cert
             {{- end }}
-            {{- if .Values.config.api.tls.keyFile }}
-            - --receptive-key-file={{ .Values.config.api.tls.keyFile }}
+            {{- if .Values.config.api.tls.key }}
+            - --receptive-key-file=/etc/agentk/secrets/api-tls-key
             {{- end }}
             {{- end }}
             {{- if .Values.config.privateApi.listenNetwork }}
@@ -103,11 +103,11 @@ spec:
             - --private-api-jwt-file=/etc/agentk/private-api-jwt/jwt
             {{- end }}
             {{- if .Values.config.privateApi.tls.enabled }}
-            {{- if .Values.config.privateApi.tls.certFile }}
-            - --private-api-cert-file={{ .Values.config.privateApi.tls.certFile }}
+            {{- if .Values.config.privateApi.tls.cert }}
+            - --private-api-cert-file=/etc/agentk/secrets/private-api-tls-cert
             {{- end }}
-            {{- if .Values.config.privateApi.tls.keyFile }}
-            - --private-api-key-file={{ .Values.config.privateApi.tls.keyFile }}
+            {{- if .Values.config.privateApi.tls.key }}
+            - --private-api-key-file=/etc/agentk/secrets/private-api-tls-key
             {{- end }}
             {{- if .Values.config.privateApi.tls.caCert }}
             - --private-api-ca-cert-file=/etc/agentk/config/private-api-ca.crt
@@ -188,7 +188,14 @@ spec:
             - name: service-account-token-volume
               mountPath: /var/run/secrets/kubernetes.io/serviceaccount
               readOnly: true
-            {{- if or .Values.config.token .Values.config.secretName }}
+            {{- if or
+                .Values.config.token
+                .Values.config.secretName
+                .Values.config.api.tls.cert
+                .Values.config.api.tls.key
+                .Values.config.privateApi.tls.cert
+                .Values.config.privateApi.tls.key
+             }}
             - name: secret-volume
               mountPath: /etc/agentk/secrets
               readOnly: true
@@ -236,7 +243,14 @@ spec:
             - serviceAccountToken:
                 expirationSeconds: 3600
                 path: token
-        {{- if or .Values.config.token .Values.config.secretName }}
+        {{- if or
+            .Values.config.token
+            .Values.config.secretName
+            .Values.config.api.tls.cert
+            .Values.config.api.tls.key
+            .Values.config.privateApi.tls.cert
+            .Values.config.privateApi.tls.key
+        }}
         - name: secret-volume
           secret:
             defaultMode: 0444
