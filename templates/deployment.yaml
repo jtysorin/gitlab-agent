@@ -76,43 +76,43 @@ spec:
             - {{ . }}
             {{- end }}
             {{- if (.Values.config.api).enabled }}
-            {{- if .Values.config.api.listenNetwork }}
+              {{- if .Values.config.api.listenNetwork }}
             - --api-listen-network={{ .Values.config.api.listenNetwork }}
-            {{- end }}
-            {{- if .Values.config.api.listenAddress }}
+              {{- end }}
+              {{- if .Values.config.api.listenAddress }}
             - --api-listen-address={{ .Values.config.api.listenAddress }}
-            {{- end }}
-            {{- if .Values.config.api.jwt }}
+              {{- end }}
+              {{- if .Values.config.api.jwt }}
             - --api-jwt-file=/etc/agentk/secrets/api-jwt
-            {{- end }}
-            {{- if .Values.config.api.tls.enabled }}
-            {{- if .Values.config.api.tls.cert }}
+              {{- end }}
+              {{- if .Values.config.api.tls.enabled }}
+                {{- if .Values.config.api.tls.cert }}
             - --api-cert-file=/etc/agentk/secrets/api-tls-cert
-            {{- end }}
-            {{- if .Values.config.api.tls.key }}
+                {{- end }}
+                {{- if .Values.config.api.tls.key }}
             - --api-key-file=/etc/agentk/secrets/api-tls-key
+                {{- end }}
+              {{- end }}
             {{- end }}
-            {{- end }}
-            {{- if (.Values.config.privateApi).listenNetwork }}
-            - --private-api-listen-network={{ .Values.config.privateApi.listenNetwork }}
-            {{- end }}
-            {{- if (.Values.config.privateApi).listenAddress }}
-            - --private-api-listen-address={{ .Values.config.privateApi.listenAddress }}
-            {{- end }}
-            {{- if (.Values.config.receptive).enabled }}
+            {{- if (.Values.config.privateApi).enabled }}
             - --private-api-jwt-file=/etc/agentk/secrets/private-api-jwt
-            {{- end }}
-            {{- if ((.Values.config.privateApi).tls).enabled }}
-            {{- if ((.Values.config.privateApi).tls).cert }}
+              {{- if (.Values.config.privateApi).listenNetwork }}
+            - --private-api-listen-network={{ .Values.config.privateApi.listenNetwork }}
+              {{- end }}
+              {{- if (.Values.config.privateApi).listenAddress }}
+            - --private-api-listen-address={{ .Values.config.privateApi.listenAddress }}
+              {{- end }}
+              {{- if ((.Values.config.privateApi).tls).enabled }}
+                {{- if ((.Values.config.privateApi).tls).cert }}
             - --private-api-cert-file=/etc/agentk/secrets/private-api-tls-cert
-            {{- end }}
-            {{- if ((.Values.config.privateApi).tls).key }}
+                {{- end }}
+                {{- if ((.Values.config.privateApi).tls).key }}
             - --private-api-key-file=/etc/agentk/secrets/private-api-tls-key
-            {{- end }}
-            {{- if ((.Values.config.privateApi).tls).caCert }}
+                {{- end }}
+                {{- if ((.Values.config.privateApi).tls).caCert }}
             - --private-api-ca-cert-file=/etc/agentk/config/private-api-ca.crt
-            {{- end }}
-            {{- end }}
+                {{- end }}
+              {{- end }}
             {{- end }}
           ports:
             {{- if .Values.config.observability.enabled }}
@@ -120,13 +120,15 @@ spec:
               containerPort: 8080
               protocol: TCP
             {{- end }}
+            {{- if (.Values.config.privateApi).enabled }}
+            - containerPort: {{ .Values.service.privateApiPort }}
+              name: private-api
+            {{- end }}
             {{- if or
                 (.Values.config.api).enabled
                 .Values.config.observability.enabled
-            -}}
-            - containerPort: {{ .Values.service.privateApiPort }}
-              name: private-api
-            - containerPort: {{ .Values.service.internalPort }}
+            }}
+            - containerPort: {{ (.Values.service).internalPort }}
               name: api
             {{- end }}
           livenessProbe:

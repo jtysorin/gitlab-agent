@@ -99,7 +99,7 @@ config:
 
   api:
     # -- Enable API endpoint
-    enabled: true
+    enabled: false
     # -- API network to listen on
     listenNetwork: tcp
     # -- API address to listen on
@@ -118,6 +118,8 @@ config:
       key:
 
   privateApi:
+    # -- Enable private API endpoint
+    enabled: false
     # -- Private API network to listen on
     listenNetwork: tcp
     # -- Private API address to listen on
