@@ -124,9 +124,9 @@ spec:
             - containerPort: {{ .Values.service.privateApiPort }}
               name: private-api
             {{- end }}
-            {{- if or
-                (.Values.config.api).enabled
-                .Values.config.observability.enabled
+            {{- if and
+                (or (.Values.config.api).enabled .Values.config.observability.enabled)
+                (.Values.service).internalPort
             }}
             - containerPort: {{ (.Values.service).internalPort }}
               name: api
