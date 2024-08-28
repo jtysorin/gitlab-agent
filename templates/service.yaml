@@ -1,5 +1,5 @@
 {{- if or
-    (.Values.config.receptive).enabled
+    (.Values.config.api).enabled
     .Values.config.observability.enabled
 -}}
 apiVersion: v1
@@ -22,7 +22,7 @@ spec:
   {{- end }}
   {{- end }}
   ports:
-    {{- if .Values.config.receptive.enabled }}
+    {{- if .Values.config.api.enabled }}
     - port: {{ .Values.service.externalPort }}
       targetPort: {{ .Values.service.internalPort }}
       protocol: TCP

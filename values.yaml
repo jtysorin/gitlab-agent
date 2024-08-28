@@ -94,17 +94,19 @@ config:
     enabled: true
 
   receptive:
-    # -- Enable receptive agent
+    # -- Enable receptive agent. When true, api and privateApi need to be enabled.
     enabled: false
 
   api:
-    # -- Receptive agent network to listen on
+    # -- Enable API endpoint
+    enabled: true
+    # -- API network to listen on
     listenNetwork: tcp
-    # -- Receptive agent address to listen on
+    # -- API address to listen on
     listenAddress: :8082
     # -- Base64-encoded EdDSA public key to validate JWT tokens from kas. Used for api endpoint
     jwt:
-    # -- Receptive agent TLS configuration
+    # -- API TLS configuration
     tls:
       # -- Enable TLS for the api endpoint
       enabled: false
