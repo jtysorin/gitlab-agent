@@ -1,4 +1,7 @@
-{{- if (.Values.config.receptive).enabled -}}
+{{- if or
+    (.Values.config.receptive).enabled
+    .Values.config.observability.enabled
+-}}
 apiVersion: v1
 kind: Service
 metadata:
@@ -19,10 +22,12 @@ spec:
   {{- end }}
   {{- end }}
   ports:
+    {{- if .Values.config.receptive.enabled }}
     - port: {{ .Values.service.externalPort }}
       targetPort: {{ .Values.service.internalPort }}
       protocol: TCP
       name: tcp-{{ include "gitlab-agent.name" . }}-external-api
+    {{- end }}
     {{- if .Values.config.observability.enabled }}
     - port: 8080
       targetPort: observability
